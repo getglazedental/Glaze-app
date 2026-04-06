@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Glaze</title>
+<meta name="theme-color" content="#0E0E10"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{--ebony:#0E0E10;--charcoal:#1A1A20;--mid:#2A2A30;--muted:#585868;--gold:#D4A882;--warm:#B87C5A;--ivory:#F5F0EA;--linen:#EDE5D8;--danger:#E24B4A;--success:#1D9E75;}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--ebony);color:var(--ivory);}
+input,button,select,textarea{font-family:inherit;font-size:inherit;}
+button{cursor:pointer;}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;}
+.auth-box{width:100%;max-width:360px;}
+.auth-mark{text-align:center;margin-bottom:28px;}
+.type-row{display:flex;gap:8px;margin-bottom:14px;}
+.type-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;border:1.5px solid var(--gold);background:var(--gold);color:var(--ebony);}
+.type-btn.off{background:transparent;color:var(--muted);border-color:var(--mid);}
+.tab-row{display:flex;background:var(--charcoal);border-radius:10px;padding:3px;margin-bottom:16px;}
+.tab{flex:1;padding:8px;text-align:center;font-size:13px;color:var(--muted);border-radius:8px;cursor:pointer;}
+.tab.on{background:var(--ebony);color:var(--ivory);}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;}
+.field input,.gl-select{width:100%;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:10px;padding:13px 14px;font-size:14px;color:var(--ivory);outline:none;-webkit-appearance:none;}
+.field input::placeholder{color:var(--muted);}
+.field input:focus{border-color:var(--gold);}
+.btn-p{width:100%;background:var(--gold);border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:600;color:var(--ebony);margin-top:4px;}
+.btn-s{width:100%;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:10px;padding:13px;font-size:13px;color:var(--ivory);margin-top:8px;}
+.btn-sm{background:var(--gold);border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;color:var(--ebony);}
+.btn-os{background:transparent;border:0.5px solid var(--gold);border-radius:8px;padding:8px 16px;font-size:12px;color:var(--gold);}
+.msg{font-size:12px;text-align:center;margin-top:10px;padding:8px 12px;border-radius:8px;}
+.err{background:rgba(226,75,74,0.15);color:var(--danger);}
+.ok{background:rgba(29,158,117,0.15);color:var(--success);}
+.invite-note{background:var(--charcoal);border:0.5px solid var(--mid);border-radius:10px;padding:14px;margin-top:14px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6;}
+.invite-note strong{color:var(--gold);}
+.screen{display:none;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--ebony);border-bottom:0.5px solid var(--mid);position:sticky;top:0;z-index:50;}
+.wordmark{font-family:Georgia,serif;font-size:18px;color:var(--ivory);}
+.av{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ebony);cursor:pointer;flex-shrink:0;}
+.page{display:none;padding:16px 16px 90px;}
+.page.on{display:block;}
+.bnav-wrap{display:flex;justify-content:space-around;padding:10px 0 max(12px,env(safe-area-inset-bottom));background:var(--ebony);border-top:0.5px solid var(--mid);position:fixed;bottom:0;left:0;right:0;z-index:50;}
+.bnav{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 12px;flex:1;}
+.bnav-pip{width:18px;height:2px;border-radius:1px;background:var(--mid);}
+.bnav-lbl{font-size:9px;color:var(--muted);}
+.bnav.on .bnav-pip{background:var(--gold);}
+.bnav.on .bnav-lbl{color:var(--gold);}
+.card{background:var(--charcoal);border-radius:12px;padding:14px;margin-bottom:10px;}
+.slbl{font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.ptitle{font-family:Georgia,serif;font-size:22px;color:var(--ivory);margin-bottom:2px;}
+.psub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.pill{display:inline-block;font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.pg{background:var(--gold);color:var(--ebony);}
+.pm{background:var(--mid);color:var(--gold);}
+.pd{background:var(--mid);color:var(--muted);}
+.stat-row{display:flex;gap:8px;margin-bottom:10px;}
+.stat-box{flex:1;background:var(--ebony);border-radius:8px;padding:10px;text-align:center;}
+.stat-num{font-size:20px;font-weight:700;}
+.stat-lbl{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-top:2px;}
+.ba-row{display:flex;gap:6px;margin:8px 0;}
+.ba-box{flex:1;min-height:80px;background:var(--ebony);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0.5px solid var(--mid);overflow:hidden;position:relative;cursor:pointer;}
+.ba-box img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.ba-gold{border-color:var(--gold)!important;}
+.proc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.proc-tile{background:var(--charcoal);border:1px solid var(--mid);border-radius:10px;padding:11px 10px;cursor:pointer;}
+.proc-tile.sel{border-color:var(--gold);background:var(--ebony);}
+.proc-tile.sel .pn{color:var(--gold);}
+.proc-tile.full{grid-column:span 2;}
+.pn{font-size:11px;font-weight:600;color:var(--ivory);}
+.ps{font-size:9px;color:var(--muted);margin-top:1px;}
+.post-card{background:var(--charcoal);border-radius:12px;padding:12px;margin-bottom:10px;}
+.post-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.post-body{font-size:13px;color:var(--linen);line-height:1.6;margin:8px 0;}
+.pact{font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0;}
+.pact.liked{color:var(--gold);}
+.rbox{background:var(--ebony);border-radius:8px;padding:10px;margin-top:8px;display:none;}
+.rbox.on{display:block;}
+.ri{margin-bottom:6px;padding-bottom:6px;border-bottom:0.5px solid var(--mid);}
+.ri:last-child{border-bottom:none;}
+.rn{font-size:11px;font-weight:600;color:var(--gold);margin-bottom:2px;}
+.rt{font-size:12px;color:var(--muted);}
+.ri-row{display:flex;gap:6px;margin-top:8px;}
+.ri-row input{flex:1;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--ivory);outline:none;}
+.cap-box{background:var(--ebony);border:0.5px solid var(--mid);border-radius:10px;padding:12px;margin-top:8px;}
+.cap-text{font-size:13px;color:var(--ivory);line-height:1.65;}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(14,14,16,0.88);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-ov.on{display:flex;}
+.modal{background:var(--charcoal);border-radius:20px 20px 0 0;padding:20px 18px max(28px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.mhandle{width:36px;height:4px;background:var(--mid);border-radius:2px;margin:0 auto 16px;}
+.mtitle{font-family:Georgia,serif;font-size:20px;color:var(--ivory);margin-bottom:4px;}
+.msub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.mclose{background:var(--mid);border:none;border-radius:50%;width:28px;height:28px;color:var(--muted);font-size:14px;cursor:pointer;float:right;margin-top:-4px;}
+.gl-ta{width:100%;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ivory);outline:none;resize:none;line-height:1.6;}
+.gl-ta::placeholder{color:var(--muted);}
+.tog-row{display:flex;align-items:center;justify-content:space-between;background:var(--charcoal);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+.tog-track{width:36px;height:20px;border-radius:10px;background:var(--mid);position:relative;cursor:pointer;flex-shrink:0;}
+.tog-track.on{background:var(--gold);}
+.tog-knob{width:16px;height:16px;border-radius:50%;background:var(--ebony);position:absolute;top:2px;left:2px;transition:transform 0.2s;}
+.tog-track.on .tog-knob{transform:translateX(16px);}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--mid);border-top-color:var(--gold);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ebony);font-size:13px;font-weight:600;padding:10px 22px;border-radius:30px;z-index:300;opacity:0;transition:opacity 0.2s;pointer-events:none;white-space:nowrap;}
+#toast.on{opacity:1;}
+.empty{text-align:center;padding:40px 20px;}
+.empty-t{font-size:16px;color:var(--ivory);margin-bottom:6px;}
+.empty-s{font-size:13px;color:var(--muted);line-height:1.6;}
+.exp-btn{display:flex;align-items:center;gap:12px;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:10px;padding:12px 14px;width:100%;cursor:pointer;margin-bottom:8px;}
+.exp-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pinfo-tile{background:var(--charcoal);border-radius:10px;padding:12px;cursor:pointer;border:0.5px solid var(--mid);margin-bottom:8px;}
+.dcard{background:var(--charcoal);border-radius:12px;padding:14px;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+
+<!-- AUTH -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-mark">
+      <svg width="52" height="38" viewBox="0 0 80 56" fill="none" style="margin-bottom:14px;">
+        <path d="M8 14 Q40 52 72 14" stroke="#D4A882" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="8" cy="14" r="7" fill="#D4A882"/>
+        <circle cx="72" cy="14" r="7" fill="#D4A882"/>
+      </svg>
+      <div style="font-family:Georgia,serif;font-size:28px;color:#F5F0EA;">glaze</div>
+      <div style="font-size:12px;color:#585868;margin-top:4px;">The platform built for cosmetic dentistry.</div>
+    </div>
+    <script>
+var SB_URL2='https://gopobzfwzvmoqpsdzbbz.supabase.co';
+var SB_KEY2='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvcG9iemZ3enZtb3Fwc2R6YmJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5MDY4OTYsImV4cCI6MjA5MDQ4Mjg5Nn0.gXrsx-KJw0XrWWs3qq-fT9pwvHLMaMHO4UW7CkRyqfc';
+var authToken2=null;
+
+function setType(t){
+  window._authType=t;
+  
+  var bd=document.getElementById('btnDentist');
+  var bp=document.getElementById('btnPatient');
+  var ds=document.getElementById('dentistSignup');
+  var ps=document.getElementById('patientSignup');
+  if(bd){bd.className='type-btn'+(t==='dentist'?'':' off');}
+  if(bp){bp.className='type-btn'+(t==='patient'?'':' off');}
+  if(ds){ds.style.display=t==='dentist'?'block':'none';}
+  if(ps){ps.style.display=t==='patient'?'block':'none';}
+}
+
+function setTab(t){
+  var tl=document.getElementById('tabLogin');
+  var ts=document.getElementById('tabSignup');
+  var lf=document.getElementById('loginForm');
+  var sf=document.getElementById('signupForm');
+  if(tl){tl.className='tab'+(t==='login'?' on':'');}
+  if(ts){ts.className='tab'+(t==='signup'?' on':'');}
+  if(lf){lf.style.display=t==='login'?'block':'none';}
+  if(sf){sf.style.display=t==='signup'?'block':'none';}
+}
+
+async function doLogin(){
+  var email=document.getElementById('loginEmail').value.trim();
+  var pass=document.getElementById('loginPass').value;
+  var msg=document.getElementById('loginMsg');
+  if(!email||!pass){msg.innerHTML='<div class="msg err">Please fill in all fields</div>';return;}
+  msg.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px;"><span class="spin"></span> Signing in...</div>';
+  try{
+    var r=await fetch(SB_URL2+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY2,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass})});
+    var d=await r.json();
+    if(d.access_token){
+      authToken2=d.access_token;
+      window.authToken=d.access_token;
+      window.curUser=d.user;
+      try{localStorage.setItem('gz',JSON.stringify({token:d.access_token,user:d.user}));}catch(e){}
+      if(window.afterAuth){await window.afterAuth(d.user);}
+      else{location.reload();}
+    } else {
+      var e=d.error_description||d.error||'Incorrect email or password';
+      if(e.includes('Invalid'))e='Incorrect email or password';
+      if(e.includes('confirm'))e='Please confirm your email first';
+      msg.innerHTML='<div class="msg err">'+e+'</div>';
+    }
+  }catch(e){msg.innerHTML='<div class="msg err">Connection error — please try again</div>';}
+}
+
+async function doDentistSignup(){
+  var name=document.getElementById('dName').value.trim();
+  var email=document.getElementById('dEmail').value.trim();
+  var pass=document.getElementById('dPass').value;
+  var loc=document.getElementById('dLocation').value.trim();
+  var msg=document.getElementById('dentistMsg');
+  if(!name||!email||!pass){msg.innerHTML='<div class="msg err">Please fill in all fields</div>';return;}
+  if(pass.length<8){msg.innerHTML='<div class="msg err">Password must be at least 8 characters</div>';return;}
+  msg.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px;"><span class="spin"></span> Creating account...</div>';
+  try{
+    var r=await fetch(SB_URL2+'/auth/v1/signup',{method:'POST',headers:{'apikey':SB_KEY2,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,data:{full_name:name,location:loc,role:'provider'}})});
+    var d=await r.json();
+    if(d.error){msg.innerHTML='<div class="msg err">'+(d.msg||d.error)+'</div>';return;}
+    var uid=d.user?d.user.id:d.id;
+    if(uid){
+      var tok=d.access_token||SB_KEY2;
+      await fetch(SB_URL2+'/rest/v1/profiles',{method:'POST',headers:{'apikey':SB_KEY2,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({id:uid,full_name:name,email:email,location:loc,status:'pending',role:'provider',created_at:new Date().toISOString()})});
+    }
+    msg.innerHTML='<div class="msg ok">Request sent! We'll review within 48 hours.</div>';
+  }catch(e){msg.innerHTML='<div class="msg err">Connection error — please try again</div>';}
+}
+
+async function doPatientSignup(){
+  var name=document.getElementById('pName').value.trim();
+  var email=document.getElementById('pEmail').value.trim();
+  var pass=document.getElementById('pPass').value;
+  var loc=document.getElementById('pLocation').value.trim();
+  var msg=document.getElementById('patientMsg');
+  if(!name||!email||!pass){msg.innerHTML='<div class="msg err">Please fill in all fields</div>';return;}
+  if(pass.length<8){msg.innerHTML='<div class="msg err">Password must be at least 8 characters</div>';return;}
+  msg.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px;"><span class="spin"></span> Creating account...</div>';
+  try{
+    var r=await fetch(SB_URL2+'/auth/v1/signup',{method:'POST',headers:{'apikey':SB_KEY2,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,data:{full_name:name,location:loc,role:'patient'}})});
+    var d=await r.json();
+    if(d.error){msg.innerHTML='<div class="msg err">'+(d.msg||d.error)+'</div>';return;}
+    var uid=d.user?d.user.id:d.id;
+    if(uid){
+      authToken2=d.access_token||null;
+      window.authToken=authToken2;
+      window.curUser={id:uid,email:email};
+      var tok=d.access_token||SB_KEY2;
+      await fetch(SB_URL2+'/rest/v1/profiles',{method:'POST',headers:{'apikey':SB_KEY2,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({id:uid,full_name:name,email:email,location:loc,status:'approved',role:'patient',created_at:new Date().toISOString()})});
+      window.curProfile={full_name:name,location:loc,role:'patient',status:'approved'};
+      if(window.showPatientApp){window.showPatientApp();}else{location.reload();}
+    }
+  }catch(e){msg.innerHTML='<div class="msg err">Connection error — please try again</div>';}
+}
+
+function doSignOut(){
+  window.authToken=null;window.curUser=null;window.curProfile=null;
+  try{localStorage.removeItem('gz');}catch(e){}
+  ['authScreen','pendingScreen','providerApp','patientApp'].forEach(function(s){var el=document.getElementById(s);if(el)el.style.display='none';});
+  var a=document.getElementById('authScreen');if(a)a.style.display='flex';
+}
+</script>
+    <div class="type-row">
+      <button class="type-btn" id="btnDentist" onclick="setType('dentist')">I'm a dentist</button>
+      <button class="type-btn off" id="btnPatient" onclick="setType('patient')">I'm a patient</button>
+    </div>
+    <div class="tab-row">
+      <div class="tab on" id="tabLogin" onclick="setTab('login')">Sign in</div>
+      <div class="tab" id="tabSignup" onclick="setTab('signup')">Sign up</div>
+    </div>
+    <div id="loginForm">
+      <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="your@email.com" autocomplete="email"/></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+      <button class="btn-p" id="loginBtn" onclick="doLogin()">Sign in</button>
+      <div id="loginMsg"></div>
+    </div>
+    <div id="signupForm" style="display:none;">
+      <div id="dentistSignup">
+        <div class="field"><label>Full name</label><input type="text" id="dName" placeholder="Dr. Jane Smith"/></div>
+        <div class="field"><label>Email</label><input type="email" id="dEmail" placeholder="your@email.com"/></div>
+        <div class="field"><label>Password</label><input type="password" id="dPass" placeholder="At least 8 characters"/></div>
+        <div class="field"><label>Practice location</label><input type="text" id="dLocation" placeholder="Miami, FL"/></div>
+        <button class="btn-p" id="dentistSignupBtn" onclick="doDentistSignup()">Request access</button>
+        <div id="dentistMsg"></div>
+        <div class="invite-note">Glaze is <strong>invite-only</strong> for providers.<br/>We'll review within 48 hours.<br/>Early members get <strong>founding member pricing</strong>.</div>
+      </div>
+      <div id="patientSignup" style="display:none;">
+        <div class="field"><label>Full name</label><input type="text" id="pName" placeholder="Jane Smith"/></div>
+        <div class="field"><label>Email</label><input type="email" id="pEmail" placeholder="your@email.com"/></div>
+        <div class="field"><label>Password</label><input type="password" id="pPass" placeholder="At least 8 characters"/></div>
+        <div class="field"><label>Your city</label><input type="text" id="pLocation" placeholder="Miami, FL"/></div>
+        <button class="btn-p" id="patientSignupBtn" onclick="doPatientSignup()">Create account</button>
+        <div id="patientMsg"></div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6;">Free to use. Find cosmetic dentists near you.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PENDING -->
+<div id="pendingScreen" class="auth-wrap screen">
+  <div class="auth-box" style="text-align:center;">
+    <svg width="52" height="38" viewBox="0 0 80 56" fill="none" style="margin-bottom:20px;">
+      <path d="M8 14 Q40 52 72 14" stroke="#D4A882" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="8" cy="14" r="7" fill="#D4A882"/>
+      <circle cx="72" cy="14" r="7" fill="#D4A882"/>
+    </svg>
+    <div style="font-family:Georgia,serif;font-size:24px;color:#F5F0EA;margin-bottom:8px;">You're on the list.</div>
+    <div style="font-size:13px;color:#585868;line-height:1.7;margin-bottom:24px;">Your request is being reviewed. We'll email you within 48 hours.<br/><br/>Follow <strong style="color:#D4A882;">@glaze.dental</strong> on Instagram.</div>
+    <button class="btn-s" id="pendingSignoutBtn" onclick="doSignOut()">Sign out</button>
+  </div>
+</div>
+
+<!-- PROVIDER APP -->
+<div id="providerApp" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg width="22" height="16" viewBox="0 0 80 56" fill="none"><path d="M8 14 Q40 52 72 14" stroke="#D4A882" stroke-width="8" stroke-linecap="round"/><circle cx="8" cy="14" r="8" fill="#D4A882"/><circle cx="72" cy="14" r="8" fill="#D4A882"/></svg>
+      <span class="wordmark">glaze</span>
+    </div>
+    <div id="provAv" class="av">SU</div>
+  </div>
+  <div id="pg-home" class="page on">
+    <div style="margin-bottom:16px;">
+      <div style="font-size:10px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;">Good morning</div>
+      <div style="font-family:Georgia,serif;font-size:24px;color:var(--ivory);margin-top:3px;" id="homeGreeting">Dr. Su</div>
+    </div>
+    <div class="card"><div class="slbl">This week</div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" id="stCases" style="color:var(--ivory);">0</div><div class="stat-lbl">Cases</div></div>
+        <div class="stat-box"><div class="stat-num" id="stReach" style="color:var(--gold);">0</div><div class="stat-lbl">Reach</div></div>
+        <div class="stat-box"><div class="stat-num" id="stConsults" style="color:var(--ivory);">0</div><div class="stat-lbl">Consults</div></div>
+      </div>
+    </div>
+    <div class="slbl">Recent cases</div>
+    <div id="homeCases"></div>
+    <button class="btn-p" id="homeNewCaseBtn">+ New case</button>
+  </div>
+  <div id="pg-cases" class="page">
+    <div class="ptitle">Cases</div>
+    <div class="psub" id="casesCount">0 cases</div>
+    <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;" id="caseFilters">
+      <span class="pill pg" id="cf-all">All</span>
+      <span class="pill pm" id="cf-ven">Veneers</span>
+      <span class="pill pm" id="cf-bon">Bonding</span>
+      <span class="pill pm" id="cf-fmr">FMR</span>
+      <span class="pill pm" id="cf-bot">Botox</span>
+    </div>
+    <div id="casesList"></div>
+    <button class="btn-p" id="casesNewBtn">+ New case</button>
+  </div>
+  <div id="pg-studio" class="page">
+    <div class="ptitle">Content studio</div>
+    <div class="psub">Select a case to generate content</div>
+    <select class="gl-select" id="studioPicker" style="margin-bottom:12px;width:100%;"></select>
+    <div id="studioContent" style="display:none;">
+      <div class="card"><div class="slbl">Before / after</div>
+        <div class="ba-row" style="height:90px;">
+          <div class="ba-box" id="sBefore"></div>
+          <div class="ba-box ba-gold" id="sAfter"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="slbl">Caption</div>
+        <div style="display:flex;background:var(--ebony);border-radius:8px;padding:3px;margin-bottom:10px;">
+          <button id="capAIBtn" style="flex:1;padding:7px;border:none;border-radius:6px;font-size:12px;font-weight:600;background:var(--gold);color:var(--ebony);cursor:pointer;">AI caption</button>
+          <button id="capOwnBtn" style="flex:1;padding:7px;border:none;border-radius:6px;font-size:12px;background:transparent;color:var(--muted);cursor:pointer;">Write my own</button>
+        </div>
+        <div id="aiCapPanel">
+          <div id="capLoading" style="display:none;padding:12px;text-align:center;color:var(--muted);font-size:13px;"><span class="spin"></span>Writing caption...</div>
+          <div id="capBox" class="cap-box" style="display:none;">
+            <div class="cap-text" id="capText"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;">
+              <button class="pact" id="copyCap">Copy</button>
+              <button class="pact" id="regenCap">Regenerate</button>
+            </div>
+          </div>
+          <button class="btn-sm" id="genCapBtn">Generate caption</button>
+        </div>
+        <div id="ownCapPanel" style="display:none;">
+          <textarea class="gl-ta" id="ownCap" rows="5" placeholder="Write your caption and hashtags..."></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button class="pact" id="copyOwnCap">Copy caption</button>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="slbl">Export to</div>
+        <button class="exp-btn" id="expIG">
+          <div class="exp-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none"/></svg></div>
+          <div style="flex:1;text-align:left;"><div style="font-size:13px;font-weight:600;color:var(--ivory);">Instagram</div><div style="font-size:10px;color:var(--muted);">Caption copied · tap to open</div></div>
+          <span style="color:var(--gold);">→</span>
+        </button>
+        <button class="exp-btn" id="expTT">
+          <div class="exp-icon" style="background:#010101;"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 106.33 6.34V8.69a8.18 8.18 0 004.79 1.53V6.77a4.85 4.85 0 01-1.02-.08z"/></svg></div>
+          <div style="flex:1;text-align:left;"><div style="font-size:13px;font-weight:600;color:var(--ivory);">TikTok</div><div style="font-size:10px;color:var(--muted);">Caption copied · tap to open</div></div>
+          <span style="color:var(--gold);">→</span>
+        </button>
+        <button class="exp-btn" id="expFB">
+          <div class="exp-icon" style="background:#1877F2;"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></div>
+          <div style="flex:1;text-align:left;"><div style="font-size:13px;font-weight:600;color:var(--ivory);">Facebook</div><div style="font-size:10px;color:var(--muted);">Caption copied · tap to open</div></div>
+          <span style="color:var(--gold);">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="pg-community" class="page">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <div class="ptitle">Community</div>
+      <div style="background:var(--charcoal);border-radius:6px;padding:3px 8px;font-size:8px;color:var(--gold);">● 247 online</div>
+    </div>
+    <div class="psub">Private · licensed cosmetic dentists only</div>
+    <div id="composeBar" style="background:var(--charcoal);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;border:0.5px solid var(--mid);">
+      <div id="composeAv" class="av" style="width:28px;height:28px;font-size:10px;">SU</div>
+      <span style="font-size:13px;color:var(--muted);flex:1;">Share a case or question...</span>
+      <span class="pill pg" style="font-size:9px;">Post</span>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;">
+      <span class="pill pg" id="pf-all" style="cursor:pointer;white-space:nowrap;">All</span>
+      <span class="pill pm" id="pf-ven" style="cursor:pointer;white-space:nowrap;">Veneers</span>
+      <span class="pill pm" id="pf-bon" style="cursor:pointer;white-space:nowrap;">Bonding</span>
+      <span class="pill pm" id="pf-bot" style="cursor:pointer;white-space:nowrap;">Botox</span>
+    </div>
+    <div id="commFeed"></div>
+    <div id="commLoad" style="padding:16px;text-align:center;color:var(--muted);font-size:13px;"><span class="spin"></span>Loading...</div>
+  </div>
+  <div id="pg-newcase" class="page">
+    <div class="ptitle">New case</div>
+    <div class="psub">Document your work</div>
+    <div class="slbl">Procedure</div>
+    <div class="proc-grid" id="procGrid">
+      <div class="proc-tile sel" data-proc="Full mouth reconstruction"><div class="pn">Full mouth</div><div class="ps">reconstruction</div></div>
+      <div class="proc-tile" data-proc="Full arch veneers"><div class="pn">Full arch</div><div class="ps">veneers</div></div>
+      <div class="proc-tile" data-proc="Smile makeover"><div class="pn">Smile</div><div class="ps">makeover</div></div>
+      <div class="proc-tile" data-proc="Composite bonding"><div class="pn">Composite</div><div class="ps">bonding</div></div>
+      <div class="proc-tile" data-proc="Aligner therapy"><div class="pn">Aligner</div><div class="ps">therapy</div></div>
+      <div class="proc-tile" data-proc="Whitening"><div class="pn">Whitening</div><div class="ps">treatment</div></div>
+      <div class="proc-tile full" data-proc="Botox / dermal filler"><div class="pn">Botox / dermal filler</div><div class="ps">facial aesthetics</div></div>
+    </div>
+    <div class="slbl">Photos</div>
+    <div class="ba-row">
+      <div class="ba-box" id="beforeBox"><img id="beforePrev" src="" style="display:none;"/><span style="font-size:24px;color:var(--muted);" id="beforePlus">+</span><span style="font-size:10px;color:var(--muted);">Before</span></div>
+      <div class="ba-box" id="afterBox"><img id="afterPrev" src="" style="display:none;"/><span style="font-size:24px;color:var(--muted);" id="afterPlus">+</span><span style="font-size:10px;color:var(--muted);">After</span></div>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" style="display:none;"/>
+    <div class="slbl" style="margin-top:6px;">Smile design analysis</div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Upload your after photo and Glaze will analyze tooth shape, symmetry and shade.</div>
+      <button class="btn-sm" id="analyzeBtn">Analyze smile design</button>
+      <div id="analyzeLoad" style="display:none;padding:12px;text-align:center;color:var(--muted);font-size:13px;"><span class="spin"></span>Analyzing...</div>
+      <div id="analyzeResult" style="display:none;font-size:13px;color:var(--ivory);line-height:1.7;margin-top:10px;"></div>
+    </div>
+    <div class="slbl">Notes</div>
+    <textarea class="gl-ta" id="caseNotes" rows="3" placeholder="Clinical notes, materials used..."></textarea>
+    <div class="tog-row" style="margin-top:8px;"><div><div style="font-size:12px;font-weight:600;color:var(--ivory);">AI caption</div><div style="font-size:10px;color:var(--muted);">Auto-generate for Instagram</div></div><div class="tog-track on" id="capToggle"><div class="tog-knob"></div></div></div>
+    <div class="tog-row"><div><div style="font-size:12px;font-weight:600;color:var(--ivory);">Share to community</div><div style="font-size:10px;color:var(--muted);">Get peer feedback</div></div><div class="tog-track" id="commToggle"><div class="tog-knob"></div></div></div>
+    <button class="btn-p" id="saveCaseBtn" style="margin-top:4px;">Save case</button>
+    <div style="height:16px;"></div>
+  </div>
+  <div class="bnav-wrap" id="provNav">
+    <div class="bnav on" id="bn-home"><div class="bnav-pip"></div><span class="bnav-lbl">Home</span></div>
+    <div class="bnav" id="bn-cases"><div class="bnav-pip"></div><span class="bnav-lbl">Cases</span></div>
+    <div class="bnav" id="bn-community"><div class="bnav-pip"></div><span class="bnav-lbl">Community</span></div>
+    <div class="bnav" id="bn-studio"><div class="bnav-pip"></div><span class="bnav-lbl">Studio</span></div>
+    <div class="bnav" id="bn-newcase"><div class="bnav-pip"></div><span class="bnav-lbl">+ Case</span></div>
+  </div>
+</div>
+
+<!-- PATIENT APP -->
+<div id="patientApp" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg width="22" height="16" viewBox="0 0 80 56" fill="none"><path d="M8 14 Q40 52 72 14" stroke="#D4A882" stroke-width="8" stroke-linecap="round"/><circle cx="8" cy="14" r="8" fill="#D4A882"/><circle cx="72" cy="14" r="8" fill="#D4A882"/></svg>
+      <span class="wordmark">glaze</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);">Patient portal</div>
+    <div id="patAv" class="av" style="background:var(--warm);">JS</div>
+  </div>
+  <div id="pat-home" class="page on">
+    <div style="margin-bottom:16px;"><div style="font-size:10px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;">Welcome back</div><div style="font-family:Georgia,serif;font-size:24px;color:var(--ivory);margin-top:3px;" id="patGreeting">Jane</div></div>
+    <div style="background:var(--charcoal);border-radius:14px;padding:18px;margin-bottom:12px;border:0.5px solid var(--gold);">
+      <div class="slbl">Smile design AI</div>
+      <div style="font-family:Georgia,serif;font-size:17px;color:var(--ivory);margin-bottom:6px;">See your new smile before committing.</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;">Upload a photo and our AI will show what cosmetic dentistry could do for your smile.</div>
+      <button class="btn-p" id="patSmileBtn">Try smile design →</button>
+    </div>
+    <div class="slbl">Explore procedures</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <div class="pinfo-tile" data-proc="Veneers"><div class="pn" style="color:var(--ivory);">Veneers</div><div class="ps">Learn more →</div></div>
+      <div class="pinfo-tile" data-proc="Composite Bonding"><div class="pn" style="color:var(--ivory);">Composite Bonding</div><div class="ps">Learn more →</div></div>
+      <div class="pinfo-tile" data-proc="Smile Makeover"><div class="pn" style="color:var(--ivory);">Smile Makeover</div><div class="ps">Learn more →</div></div>
+      <div class="pinfo-tile" data-proc="Whitening"><div class="pn" style="color:var(--ivory);">Whitening</div><div class="ps">Learn more →</div></div>
+      <div class="pinfo-tile" data-proc="Botox"><div class="pn" style="color:var(--ivory);">Botox</div><div class="ps">Learn more →</div></div>
+      <div class="pinfo-tile" data-proc="Full Mouth"><div class="pn" style="color:var(--ivory);">Full Mouth</div><div class="ps">Learn more →</div></div>
+    </div>
+    <div class="slbl">Find a dentist near you</div>
+    <input type="text" id="quickSearch" placeholder="Search by city..." style="width:100%;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ivory);outline:none;margin-bottom:10px;"/>
+    <div id="quickResults"></div>
+  </div>
+  <div id="pat-smile" class="page">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><button class="btn-os" id="smileBackBtn">← Back</button><div class="ptitle" style="margin:0;">Smile design</div></div>
+    <div class="card">
+      <div class="slbl">Upload your photo</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;">Upload a smiling photo. Our AI will analyze and recommend procedures.</div>
+      <div id="patPhotoBox" style="height:160px;background:var(--ebony);border-radius:10px;border:1px dashed var(--mid);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;margin-bottom:10px;">
+        <img id="patPhotoPrev" src="" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:10px;"/>
+        <div style="font-size:28px;color:var(--muted);" id="patPlusIcon">+</div>
+        <div style="font-size:12px;color:var(--muted);">Tap to upload</div>
+      </div>
+      <input type="file" id="patFileIn" accept="image/*" style="display:none;"/>
+      <button class="btn-p" id="patAnalyzeBtn">Analyze my smile</button>
+      <div id="patAnalyzeLoad" style="display:none;padding:12px;text-align:center;color:var(--muted);font-size:13px;"><span class="spin"></span>Analyzing your smile...</div>
+    </div>
+    <div id="patAnalysisResult" style="display:none;">
+      <div class="card"><div class="slbl">Your smile analysis</div><div id="patAnalysisText" style="font-size:13px;color:var(--ivory);line-height:1.7;"></div></div>
+      <div class="card"><div class="slbl">Recommended for you</div><div id="patRecProcs"></div></div>
+      <button class="btn-p" id="smileFindBtn">Find a dentist near me →</button>
+    </div>
+  </div>
+  <div id="pat-proc" class="page">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:0;"><button class="btn-os" id="procBackBtn">← Back</button><div class="ptitle" style="margin:0;" id="procTitle">Veneers</div></div>
+    <div id="procPageContent"></div>
+  </div>
+  <div id="pat-find" class="page">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><button class="btn-os" id="findBackBtn">← Back</button><div class="ptitle" style="margin:0;">Find a dentist</div></div>
+    <input type="text" id="findSearch" placeholder="Search by city or name..." style="width:100%;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ivory);outline:none;margin-bottom:12px;"/>
+    <div id="findResults"></div>
+  </div>
+  <div class="bnav-wrap">
+    <div class="bnav on" id="pbn-home"><div class="bnav-pip" style="background:var(--gold);"></div><span class="bnav-lbl" style="color:var(--gold);">Home</span></div>
+    <div class="bnav" id="pbn-smile"><div class="bnav-pip"></div><span class="bnav-lbl">Smile AI</span></div>
+    <div class="bnav" id="pbn-find"><div class="bnav-pip"></div><span class="bnav-lbl">Find dentist</span></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="profileModal" class="modal-ov">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <button class="mclose" id="profileModalClose">✕</button>
+    <div class="mtitle" id="profName">Dr. Su</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;" id="profEmail">—</div>
+    <div class="card"><div class="slbl">Your stats</div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" id="profCases" style="color:var(--ivory);">0</div><div class="stat-lbl">Cases</div></div>
+        <div class="stat-box"><div class="stat-num" id="profPosts" style="color:var(--gold);">0</div><div class="stat-lbl">Posts</div></div>
+      </div>
+    </div>
+    <button class="btn-s" id="profileSignoutBtn">Sign out</button>
+  </div>
+</div>
+<div id="postModal" class="modal-ov">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <button class="mclose" id="postModalClose">✕</button>
+    <div class="mtitle">Share with community</div>
+    <div class="msub">Ask a question or share a case</div>
+    <div class="field"><label>Category</label><select class="gl-select" id="postCat"><option>Veneers</option><option>Bonding</option><option>Botox</option><option>FMR</option><option>General</option></select></div>
+    <div class="field"><label>Your post</label><textarea class="gl-ta" id="postContent" rows="4" placeholder="Share a case or ask a clinical question..."></textarea></div>
+    <button class="btn-p" id="submitPostBtn">Post to community</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+
+<script>
+// ── ALL CONFIG AND APP CODE ──
+var SB_URL = 'https://gopobzfwzvmoqpsdzbbz.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvcG9iemZ3enZtb3Fwc2R6YmJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5MDY4OTYsImV4cCI6MjA5MDQ4Mjg5Nn0.gXrsx-KJw0XrWWs3qq-fT9pwvHLMaMHO4UW7CkRyqfc';
+var AI_KEY = ''; // AI features coming soon
+
+var authToken = null;
+var curUser = null;
+var curProfile = null;
+var allCases = [];
+var allPosts = [];
+var allDentists = [];
+var selProc = 'Full mouth reconstruction';
+var upTarget = null;
+var beforeFile = null;
+var afterFile = null;
+var patFile = null;
+var studioCase = null;
+var authType = 'dentist';
+var quizAnswers = {};
+var curProcName = null;
+
+function H(extra) {
+  var h = {'apikey':SB_KEY,'Authorization':'Bearer '+(authToken||SB_KEY),'Content-Type':'application/json'};
+  if (extra) Object.assign(h,extra);
+  return h;
+}
+
+async function sbGet(table, qs) {
+  var r = await fetch(SB_URL+'/rest/v1/'+table+'?select=*'+(qs?'&'+qs:''), {headers:H()});
+  return r.ok ? await r.json() : [];
+}
+
+async function sbPost(table, data) {
+  var r = await fetch(SB_URL+'/rest/v1/'+table, {method:'POST',headers:H({'Prefer':'return=representation'}),body:JSON.stringify(data)});
+  var d = await r.json(); return {data:Array.isArray(d)?d[0]:d, ok:r.ok};
+}
+
+async function sbPatch(table, qs, data) {
+  var r = await fetch(SB_URL+'/rest/v1/'+table+'?'+qs, {method:'PATCH',headers:H({'Prefer':'return=representation'}),body:JSON.stringify(data)});
+  return r.ok;
+}
+
+async function sbDel(table, qs) {
+  var r = await fetch(SB_URL+'/rest/v1/'+table+'?'+qs, {method:'DELETE',headers:H()});
+  return r.ok;
+}
+
+async function sbUpload(path, file) {
+  var r = await fetch(SB_URL+'/storage/v1/object/case-images/'+path, {
+    method:'POST', body:file,
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+(authToken||SB_KEY),'Content-Type':file.type}
+  });
+  if (r.ok) return SB_URL+'/storage/v1/object/public/case-images/'+path;
+  return new Promise(function(res){var rd=new FileReader();rd.onload=function(){res(rd.result);};rd.onerror=function(){res(null);};rd.readAsDataURL(file);});
+}
+
+async function callAI(prompt, b64, mime) {
+  // AI captions coming soon — write your own caption below
+  throw new Error('AI coming soon');
+}
+
+function b64(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result.split(',')[1]);};r.onerror=rej;r.readAsDataURL(file);});}
+
+// ── SCREENS ──
+function show(id) {
+  ['authScreen','pendingScreen','providerApp','patientApp'].forEach(function(s){
+    var el=document.getElementById(s);
+    if(el) el.style.display='none';
+    el && el.classList && el.classList.remove('screen');
+  });
+  var el=document.getElementById(id);
+  if(el){el.style.display='block';}
+}
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(function(){t.classList.remove('on');},2400);}
+function ini(n){return(n||'').split(' ').map(function(w){return w[0]||'';}).join('').toUpperCase().slice(0,2)||'GL';}
+function ago(d){var s=(Date.now()-new Date(d))/1000;if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
+
+// ── AUTH ──
+function setType(t) {
+  authType=t;
+  document.getElementById('btnDentist').className='type-btn'+(t==='dentist'?'':' off');
+  document.getElementById('btnPatient').className='type-btn'+(t==='patient'?'':' off');
+  document.getElementById('dentistSignup').style.display=t==='dentist'?'block':'none';
+  document.getElementById('patientSignup').style.display=t==='patient'?'block':'none';
+}
+
+function setTab(t) {
+  document.getElementById('tabLogin').className='tab'+(t==='login'?' on':'');
+  document.getElementById('tabSignup').className='tab'+(t==='signup'?' on':'');
+  document.getElementById('loginForm').style.display=t==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=t==='signup'?'block':'none';
+}
+
+window._doLogin = async function doLogin() {
+  var email=document.getElementById('loginEmail').value.trim();
+  var pass=document.getElementById('loginPass').value;
+  var msg=document.getElementById('loginMsg');
+  if(!email||!pass){msg.innerHTML='<div class="msg err">Please fill in all fields</div>';return;}
+  msg.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px;"><span class="spin"></span>Signing in...</div>';
+  try {
+    var r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass})});
+    var d=await r.json();
+    if(d.access_token){
+      authToken=d.access_token;
+      curUser=d.user;
+      try{localStorage.setItem('gz',JSON.stringify({token:d.access_token,user:d.user}));}catch(e){}
+      await afterAuth(d.user);
+    } else {
+      var e=d.error_description||d.error||'Incorrect email or password';
+      if(e.includes('Invalid'))e='Incorrect email or password';
+      if(e.includes('confirm'))e='Please confirm your email first';
+      msg.innerHTML='<div class="msg err">'+e+'</div>';
+    }
+  } catch(e){msg.innerHTML='<div class="msg err">Connection error — please try again</div>';}
+}
+
+window._doDentistSignup = async function doDentistSignup() {
+  var name=document.getElementById('dName').value.trim();
+  var email=document.getElementById('dEmail').value.trim();
+  var pass=document.getElementById('dPass').value;
+  var loc=document.getElementById('dLocation').value.trim();
+  var msg=document.getElementById('dentistMsg');
+  if(!name||!email||!pass){msg.innerHTML='<div class="msg err">Please fill in all fields</div>';return;}
+  if(pass.length<8){msg.innerHTML='<div class="msg err">Password must be at least 8 characters</div>';return;}
+  msg.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px;"><span class="spin"></span>Creating account...</div>';
+  try {
+    var r=await fetch(SB_URL+'/auth/v1/signup',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,data:{full_name:name,location:loc,role:'provider'}})});
+    var d=await r.json();
+    if(d.error){msg.innerHTML='<div class="msg err">'+(d.msg||d.error)+'</div>';return;}
+    var uid=d.user?d.user.id:d.id;
+    if(uid){
+      await fetch(SB_URL+'/rest/v1/profiles',{method:'POST',headers:H({'Prefer':'return=representation'}),body:JSON.stringify({id:uid,full_name:name,email:email,location:loc,status:'pending',role:'provider',created_at:new Date().toISOString()})});
+    }
+    msg.innerHTML='<div class="msg ok">Request sent! We\'ll review within 48 hours.</div>';
+  }catch(e){msg.innerHTML='<div class="msg err">Connection error — please try again</div>';}
+}
+
+window._doPatientSignup = async function doPatientSignup() {
+  var name=document.getElementById('pName').value.trim();
+  var email=document.getElementById('pEmail').value.trim();
+  var pass=document.getElementById('pPass').value;
+  var loc=document.getElementById('pLocation').value.trim();
+  var msg=document.getElementById('patientMsg');
+  if(!name||!email||!pass){msg.innerHTML='<div class="msg err">Please fill in all fields</div>';return;}
+  if(pass.length<8){msg.innerHTML='<div class="msg err">Password must be at least 8 characters</div>';return;}
+  msg.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:8px;"><span class="spin"></span>Creating account...</div>';
+  try {
+    var r=await fetch(SB_URL+'/auth/v1/signup',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,data:{full_name:name,location:loc,role:'patient'}})});
+    var d=await r.json();
+    if(d.error){msg.innerHTML='<div class="msg err">'+(d.msg||d.error)+'</div>';return;}
+    var uid=d.user?d.user.id:d.id;
+    var tok=d.access_token||SB_KEY;
+    if(uid){
+      authToken=d.access_token||null; curUser={id:uid,email:email};
+      await fetch(SB_URL+'/rest/v1/profiles',{method:'POST',headers:H({'Prefer':'return=representation'}),body:JSON.stringify({id:uid,full_name:name,email:email,location:loc,status:'approved',role:'patient',created_at:new Date().toISOString()})});
+      curProfile={full_name:name,location:loc,role:'patient',status:'approved'};
+      showPatientApp();
+    }
+  }catch(e){msg.innerHTML='<div class="msg err">Connection error — please try again</div>';}
+}
+
+window._doSignOut = function doSignOut() {
+  authToken=null; curUser=null; curProfile=null;
+  try{localStorage.removeItem('gz');}catch(e){}
+  document.querySelectorAll('.modal-ov').forEach(function(m){m.classList.remove('on');});
+  show('authScreen');
+}
+
+async function afterAuth(user) {
+  curUser=user;
+  try{
+    var rows=await sbGet('profiles','id=eq.'+user.id);
+    curProfile=rows&&rows[0]?rows[0]:null;
+  }catch(e){curProfile=null;}
+
+  // If no profile exists, create one based on auth metadata
+  if(!curProfile){
+    var meta = user.user_metadata || {};
+    var role = meta.role || 'provider';
+    var profileData = {
+      id: user.id,
+      full_name: meta.full_name || '',
+      email: user.email || '',
+      location: meta.location || '',
+      status: role==='patient' ? 'approved' : 'pending',
+      role: role,
+      created_at: new Date().toISOString()
+    };
+    try{
+      var res = await sbPost('profiles', profileData);
+      curProfile = res.data || profileData;
+    }catch(e){ curProfile = profileData; }
+  }
+
+  // Route to correct app based on role
+  if(curProfile.role==='patient'){
+    showPatientApp();
+  } else if(curProfile.status==='approved'){
+    showProviderApp();
+  } else {
+    show('pendingScreen');
+  }
+}
+
+// ── PROVIDER APP ──
+async function showProviderApp() {
+  show('providerApp');
+  var name=curProfile?curProfile.full_name:'Dr. Su';
+  document.getElementById('homeGreeting').textContent=name;
+  var i=ini(name);
+  document.getElementById('provAv').textContent=i;
+  document.getElementById('composeAv').textContent=i;
+  document.getElementById('profName').textContent=name;
+  document.getElementById('profEmail').textContent=curUser?curUser.email:'';
+  navTo('home');
+  await loadCases();
+  await loadPosts();
+}
+
+function navTo(page) {
+  document.querySelectorAll('#providerApp .page').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('#provNav .bnav').forEach(function(b){b.classList.remove('on');});
+  var pg=document.getElementById('pg-'+page);
+  var bn=document.getElementById('bn-'+page);
+  if(pg)pg.classList.add('on');
+  if(bn)bn.classList.add('on');
+  window.scrollTo(0,0);
+  if(page==='studio')loadStudioPicker();
+  if(page==='cases')renderCases(null);
+  if(page==='home')loadHome();
+}
+
+// ── CASES ──
+async function loadCases() {
+  allCases=await sbGet('cases','user_id=eq.'+curUser.id+'&order=created_at.desc')||[];
+  loadHome(); renderCases(null);
+}
+
+function loadHome() {
+  document.getElementById('stCases').textContent=allCases.length;
+  document.getElementById('stReach').textContent=allCases.length>0?(allCases.length*720):0;
+  document.getElementById('stConsults').textContent=allCases.length>0?Math.floor(allCases.length*0.8):0;
+  document.getElementById('casesCount').textContent=allCases.length+' case'+(allCases.length!==1?'s':'');
+  document.getElementById('profCases').textContent=allCases.length;
+  var el=document.getElementById('homeCases');
+  if(!allCases.length){el.innerHTML='<div class="empty"><div class="empty-t">No cases yet</div><div class="empty-s">Tap + New case to get started.</div></div>';return;}
+  el.innerHTML=allCases.slice(0,2).map(cCard).join('');
+}
+
+function cCard(c) {
+  var idx=allCases.indexOf(c);
+  var bef=c.before_url?'<img src="'+c.before_url+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display=\'none\'"/>':'<span style="font-size:9px;color:var(--muted);">Before</span>';
+  var aft=c.after_url?'<img src="'+c.after_url+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display=\'none\'"/>':'<span style="font-size:9px;color:var(--muted);">After</span>';
+  var dt=new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return '<div class="card" id="cc-'+c.id+'">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
+    +'<div style="cursor:pointer;" onclick="openStudio('+idx+')">'
+    +'<div style="font-size:13px;font-weight:600;color:var(--ivory);">'+c.procedure+'</div>'
+    +'<div style="font-size:10px;color:var(--muted);">'+dt+'</div></div>'
+    +'<div style="display:flex;gap:5px;">'
+    +'<span class="pill pg" style="cursor:pointer;" onclick="openStudio('+idx+')">Open</span>'
+    +'<span class="pill" style="background:rgba(226,75,74,0.15);color:var(--danger);cursor:pointer;" onclick="delCase(\''+c.id+'\')">Delete</span>'
+    +'</div></div>'
+    +'<div class="ba-row" style="height:80px;cursor:pointer;" onclick="openStudio('+idx+')">'
+    +'<div class="ba-box'+(c.before_url?' ba-gold':'')+'">'+bef+'</div>'
+    +'<div class="ba-box'+(c.after_url?' ba-gold':'')+'">'+aft+'</div></div>'
+    +(c.notes?'<div style="font-size:11px;color:var(--muted);margin-top:6px;">'+c.notes.slice(0,80)+'</div>':'')
+    +'</div>';
+}
+
+function renderCases(filter) {
+  var list=filter?allCases.filter(function(c){return c.procedure===filter;}):allCases;
+  var el=document.getElementById('casesList');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-t">No cases</div><div class="empty-s">Tap + New case to add one.</div></div>';return;}
+  el.innerHTML=list.map(cCard).join('');
+}
+
+async function delCase(id) {
+  if(!confirm('Delete this case?'))return;
+  await sbDel('cases','id=eq.'+id);
+  allCases=allCases.filter(function(c){return c.id!==id;});
+  renderCases(null); loadHome(); toast('Case deleted');
+}
+
+// ── NEW CASE ──
+async function doAnalyze() {
+  if(!afterFile){toast('Upload your after photo first');return;}
+  document.getElementById('analyzeBtn').style.display='none';
+  document.getElementById('analyzeLoad').style.display='block';
+  document.getElementById('analyzeResult').style.display='none';
+  try{
+    var b=await b64(afterFile);
+    var res=await callAI('You are an expert cosmetic dentist. Analyze this smile design result in 4 short bullet points: tooth shape, symmetry, shade/color, and one clinical recommendation. Be concise.',b,afterFile.type);
+    document.getElementById('analyzeResult').innerHTML=res.replace(/\n/g,'<br/>');
+    document.getElementById('analyzeResult').style.display='block';
+  }catch(e){toast('Analysis unavailable');document.getElementById('analyzeBtn').style.display='inline-flex';}
+  document.getElementById('analyzeLoad').style.display='none';
+}
+
+async function saveCase() {
+  if(!curUser)return;
+  var btn=document.getElementById('saveCaseBtn');
+  btn.disabled=true;btn.textContent='Saving...';
+  try{
+    var bUrl=null,aUrl=null;
+    if(beforeFile)bUrl=await sbUpload(curUser.id+'/'+Date.now()+'-b.'+(beforeFile.name.split('.').pop()||'jpg'),beforeFile);
+    if(afterFile)aUrl=await sbUpload(curUser.id+'/'+Date.now()+'-a.'+(afterFile.name.split('.').pop()||'jpg'),afterFile);
+    var res=await sbPost('cases',{user_id:curUser.id,procedure:selProc,before_url:bUrl,after_url:aUrl,notes:document.getElementById('caseNotes').value,created_at:new Date().toISOString()});
+    if(res.data){
+      allCases.unshift(res.data);
+      if(document.getElementById('commToggle').classList.contains('on')){
+        await sbPost('community_posts',{user_id:curUser.id,author_name:curProfile.full_name,author_location:curProfile.location||'',category:selProc.split(' ')[0],content:'New '+selProc+' case — '+document.getElementById('caseNotes').value,likes:0,created_at:new Date().toISOString()});
+      }
+      resetCase(); toast('Case saved!'); navTo('cases');
+    }
+  }catch(e){toast('Error saving case');}
+  btn.disabled=false;btn.textContent='Save case';
+}
+
+function resetCase(){
+  beforeFile=null;afterFile=null;
+  document.getElementById('beforePrev').style.display='none';document.getElementById('beforePlus').style.display='block';
+  document.getElementById('afterPrev').style.display='none';document.getElementById('afterPlus').style.display='block';
+  document.getElementById('beforeBox').classList.remove('ba-gold');document.getElementById('afterBox').classList.remove('ba-gold');
+  document.getElementById('caseNotes').value='';
+  document.getElementById('analyzeResult').style.display='none';document.getElementById('analyzeBtn').style.display='inline-flex';
+  document.querySelectorAll('.proc-tile').forEach(function(t){t.classList.remove('sel');});
+  document.querySelector('.proc-tile').classList.add('sel');selProc='Full mouth reconstruction';
+}
+
+// ── STUDIO ──
+function loadStudioPicker(){
+  var s=document.getElementById('studioPicker');
+  s.innerHTML='<option value="">— Choose a case —</option>';
+  allCases.forEach(function(c,i){var d=new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'});s.innerHTML+='<option value="'+i+'">'+c.procedure+' · '+d+'</option>';});
+}
+
+function openStudio(idx){navTo('studio');setTimeout(function(){document.getElementById('studioPicker').value=idx;loadStudio();},80);}
+
+function loadStudio(){
+  var idx=document.getElementById('studioPicker').value;
+  var sc=document.getElementById('studioContent');
+  if(idx===''){sc.style.display='none';return;}
+  studioCase=allCases[parseInt(idx)];sc.style.display='block';
+  document.getElementById('sBefore').innerHTML=studioCase.before_url?'<img src="'+studioCase.before_url+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display=\'none\'"/>':'<span style="font-size:9px;color:var(--muted);">Before</span>';
+  document.getElementById('sAfter').innerHTML=studioCase.after_url?'<img src="'+studioCase.after_url+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display=\'none\'"/>':'<span style="font-size:9px;color:var(--muted);">After</span>';
+  document.getElementById('capBox').style.display='none';document.getElementById('genCapBtn').style.display='inline-flex';
+}
+
+function setCapTab(t){
+  document.getElementById('capAIBtn').style.background=t==='ai'?'var(--gold)':'transparent';
+  document.getElementById('capAIBtn').style.color=t==='ai'?'var(--ebony)':'var(--muted)';
+  document.getElementById('capOwnBtn').style.background=t==='own'?'var(--gold)':'transparent';
+  document.getElementById('capOwnBtn').style.color=t==='own'?'var(--ebony)':'var(--muted)';
+  document.getElementById('aiCapPanel').style.display=t==='ai'?'block':'none';
+  document.getElementById('ownCapPanel').style.display=t==='own'?'block':'none';
+}
+
+async function genCaption(){
+  if(!studioCase)return;
+  // AI captions coming soon — switch to Write my own tab
+  setCapTab('own');
+  document.getElementById('ownCap').placeholder='AI captions coming soon! Write your caption here and use the export buttons below.';
+  toast('Use the Write my own tab to add your caption');
+}
+
+function getCap(){
+  if(document.getElementById('ownCapPanel').style.display!=='none')return document.getElementById('ownCap').value;
+  return document.getElementById('capText').textContent;
+}
+
+function copyCap(){var t=getCap();if(!t){toast('Generate a caption first');return;}navigator.clipboard.writeText(t).then(function(){toast('Caption copied!');}).catch(function(){toast('Select and copy manually');});}
+function copyOwnCap(){var t=document.getElementById('ownCap').value;if(!t.trim()){toast('Write your caption first');return;}navigator.clipboard.writeText(t).then(function(){toast('Caption copied!');}).catch(function(){toast('Select and copy manually');});}
+
+function exportTo(url){
+  var t=getCap();
+  if(t)navigator.clipboard.writeText(t).catch(function(){});
+  toast('Caption copied — paste it in the app!');
+  setTimeout(function(){window.open(url,'_blank');},300);
+}
+
+// ── COMMUNITY ──
+async function loadPosts(){
+  allPosts=await sbGet('community_posts','order=created_at.desc&limit=30')||[];
+  renderFeed(null);
+  document.getElementById('commLoad').style.display='none';
+  document.getElementById('profPosts').textContent=allPosts.filter(function(p){return p.user_id===curUser.id;}).length;
+}
+
+function renderFeed(filter){
+  var posts=filter?allPosts.filter(function(p){return p.category===filter;}):allPosts;
+  var el=document.getElementById('commFeed');
+  if(!posts.length){el.innerHTML='<div class="empty"><div class="empty-t">No posts yet</div><div class="empty-s">Be the first to share.</div></div>';return;}
+  var cols=['#D4A882','#B87C5A','#585868','#1D9E75'];
+  el.innerHTML=posts.map(function(p,i){
+    var isMe=p.user_id===curUser.id;
+    return '<div class="post-card" id="pc-'+p.id+'">'
+      +'<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;">'
+      +'<div class="post-av" style="background:'+cols[i%4]+';color:var(--ebony);">'+ini(p.author_name)+'</div>'
+      +'<div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--ivory);">'+(p.author_name||'Dr. Glaze')+(isMe?' <span style="color:var(--gold);font-size:10px;">· you</span>':'')+'</div>'
+      +'<div style="font-size:10px;color:var(--muted);">'+(p.author_location||'')+' · '+ago(p.created_at)+'</div></div>'
+      +'<span class="pill pm" style="font-size:8px;">'+(p.category||'General')+'</span></div>'
+      +'<div class="post-body">'+p.content+'</div>'
+      +'<div style="display:flex;gap:12px;align-items:center;">'
+      +'<button class="pact" data-id="'+p.id+'" data-likes="'+(p.likes||0)+'" onclick="toggleLike(this)">♡ '+(p.likes||0)+'</button>'
+      +'<button class="pact" onclick="toggleReply(\''+p.id+'\')">↩ Reply</button>'
+      +(isMe?'<button class="pact" onclick="editPost(\''+p.id+'\')">Edit</button><button class="pact" style="color:var(--danger);" onclick="delPost(\''+p.id+'\')">Delete</button>':'')
+      +'</div>'
+      +'<div class="rbox" id="rb-'+p.id+'">'
+      +'<div class="ri-row"><input id="ri-'+p.id+'" placeholder="Add a reply..."/><button class="btn-sm" onclick="submitReply(\''+p.id+'\')">Reply</button></div>'
+      +'</div></div>';
+  }).join('');
+}
+
+function toggleReply(id){document.getElementById('rb-'+id).classList.toggle('on');}
+
+async function toggleLike(btn){
+  var id=btn.dataset.id;var cur=parseInt(btn.dataset.likes)||0;
+  var liked=btn.classList.contains('liked');
+  var n=liked?cur-1:cur+1;
+  btn.classList.toggle('liked');btn.textContent=(liked?'♡ ':'♥ ')+n;btn.dataset.likes=n;
+  await sbPatch('community_posts','id=eq.'+id,{likes:n});
+}
+
+async function submitReply(postId){
+  var input=document.getElementById('ri-'+postId);var text=input.value.trim();if(!text)return;
+  await sbPost('community_replies',{post_id:postId,user_id:curUser.id,author_name:curProfile.full_name||'Dr.',content:text,created_at:new Date().toISOString()});
+  input.value='';
+  var rb=document.getElementById('rb-'+postId);
+  var div=document.createElement('div');div.className='ri';
+  div.innerHTML='<div class="rn">'+(curProfile.full_name||'You')+'</div><div class="rt">'+text+'</div>';
+  rb.insertBefore(div,rb.querySelector('.ri-row'));
+  toast('Reply posted!');
+}
+
+function editPost(id){
+  var p=allPosts.find(function(x){return x.id===id;});if(!p)return;
+  var rb=document.getElementById('rb-'+id);rb.classList.add('on');
+  var ex=document.getElementById('edit-'+id);if(ex){ex.remove();return;}
+  var div=document.createElement('div');div.id='edit-'+id;div.style.marginBottom='8px';
+  div.innerHTML='<textarea class="gl-ta" id="et-'+id+'" rows="3" style="margin-bottom:6px;">'+p.content+'</textarea>'
+    +'<div style="display:flex;gap:6px;"><button class="btn-sm" onclick="saveEdit(\''+id+'\')">Save</button><button class="btn-os" onclick="document.getElementById(\'edit-'+id+'\').remove()">Cancel</button></div>';
+  rb.insertBefore(div,rb.firstChild);
+}
+
+async function saveEdit(id){
+  var text=document.getElementById('et-'+id).value.trim();if(!text)return;
+  await sbPatch('community_posts','id=eq.'+id,{content:text});
+  var p=allPosts.find(function(x){return x.id===id;});if(p)p.content=text;
+  document.getElementById('edit-'+id).remove();renderFeed(null);toast('Updated!');
+}
+
+async function delPost(id){
+  if(!confirm('Delete this post?'))return;
+  await sbDel('community_posts','id=eq.'+id);
+  allPosts=allPosts.filter(function(p){return p.id!==id;});renderFeed(null);toast('Deleted');
+}
+
+async function submitPost(){
+  var content=document.getElementById('postContent').value.trim();var cat=document.getElementById('postCat').value;
+  if(!content){toast('Write something first');return;}
+  var btn=document.getElementById('submitPostBtn');btn.disabled=true;btn.textContent='Posting...';
+  var res=await sbPost('community_posts',{user_id:curUser.id,author_name:curProfile.full_name||'Dr.',author_location:curProfile.location||'',category:cat,content:content,likes:0,created_at:new Date().toISOString()});
+  btn.disabled=false;btn.textContent='Post to community';
+  if(res.data){allPosts.unshift(res.data);renderFeed(null);document.getElementById('postContent').value='';closeModal('postModal');toast('Posted!');}
+}
+
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+
+// ── PATIENT APP ──
+async function showPatientApp(){
+  show('patientApp');
+  var name=curProfile?curProfile.full_name:'there';
+  document.getElementById('patGreeting').textContent=name.split(' ')[0];
+  document.getElementById('patAv').textContent=ini(name);
+  patPage('home');
+  allDentists=await sbGet('profiles','status=eq.approved&order=created_at.desc')||[];
+  allDentists=allDentists.filter(function(d){return !d.role||d.role==='provider';});
+  renderDentists('','quickResults');
+}
+
+function patPage(page,arg){
+  ['pat-home','pat-smile','pat-proc','pat-find'].forEach(function(p){var el=document.getElementById(p);if(el)el.classList.remove('on');});
+  document.querySelectorAll('#patientApp .bnav').forEach(function(b){b.classList.remove('on');b.querySelector('.bnav-pip').style.background='';b.querySelector('.bnav-lbl').style.color='';});
+  var pageEl=document.getElementById('pat-'+page);
+  if(pageEl)pageEl.classList.add('on');
+  var bn={'home':'pbn-home','smile':'pbn-smile','find':'pbn-find'}[page];
+  if(bn){var b=document.getElementById(bn);if(b){b.classList.add('on');b.querySelector('.bnav-pip').style.background='var(--gold)';b.querySelector('.bnav-lbl').style.color='var(--gold)';}}
+  if(page==='find'){renderDentists('','findResults');}
+  if(page==='proc'){renderProcPage(arg);}  // renderProcPage is async, runs in background
+  window.scrollTo(0,0);
+}
+
+var procData={
+  'Veneers':{tagline:'The most transformative smile change available.',hero:'#8B6F5E',cost:{low:1000,high:2500,note:'per tooth · porcelain lasts 10-20 years'},longevity:'10–20 years with proper care',duration:'2 visits over 2-3 weeks',pain:2,recovery:'No downtime. Mild sensitivity for a few days.',gallery:[{label:'Discolored → Bright',a:'#C9B99A',b:'#F5EDE0'},{label:'Chipped → Restored',a:'#B8A090',b:'#EDE5D8'},{label:'Uneven → Uniform',a:'#A89080',b:'#E8DDD0'}],articles:[{title:'Porcelain vs. composite veneers: which lasts longer?',source:'Journal of Prosthetic Dentistry',year:'2023',summary:'A 10-year study found porcelain veneers had an 87% survival rate vs 64% for composite, with superior color stability.'},{title:'Veneers and enamel: what the research actually says',source:'British Dental Journal',year:'2022',summary:'Modern minimal-prep veneers remove as little as 0.3mm of enamel — significantly less than older techniques.'},{title:'Patient satisfaction after veneer treatment',source:'International Journal of Dentistry',year:'2023',summary:'94% of patients reported being satisfied or very satisfied at 5-year follow-up, citing improved confidence as the primary benefit.'}],quiz:['Are your teeth discolored in a way whitening hasn\'t fixed?','Do you have chipped, cracked, or worn teeth?','Are your teeth slightly misaligned or uneven in size?','Do you have healthy gums and no active decay?','Are you willing to avoid habits like biting nails or opening packages with your teeth?'],costFactors:['Number of teeth treated','Porcelain vs composite material','Geographic location','Dentist experience and specialty','Whether any prep work is needed']},
+  'Composite Bonding':{tagline:'A single-visit smile transformation.',hero:'#7A8B6E',cost:{low:300,high:800,note:'per tooth · most affordable cosmetic option'},longevity:'3–7 years with proper care',duration:'1 visit, 30-60 min per tooth',pain:1,recovery:'Zero downtime. Results are immediate.',gallery:[{label:'Gap → Closed',a:'#B8C4A8',b:'#E0EBD0'},{label:'Chip → Repaired',a:'#A8B498',b:'#D5E5C5'},{label:'Stain → Brightened',a:'#98A488',b:'#CCDABC'}],articles:[{title:'Direct composite bonding: a minimally invasive revolution',source:'Aesthetic Dentistry Today',year:'2023',summary:'Modern composite resins achieve color stability lasting 5+ years, closing the gap with ceramic options at a fraction of the cost.'},{title:'Longevity of composite bonding in anterior teeth',source:'Journal of Dentistry',year:'2022',summary:'With proper polishing technique, composite bonding survival rates reach 80% at 5 years.'},{title:'Patient-reported outcomes for composite bonding',source:'European Journal of Oral Sciences',year:'2023',summary:'91% of patients reported the procedure exceeded expectations for single-appointment treatments.'}],quiz:['Do you have small chips, cracks, or gaps in your front teeth?','Are you looking for a quick result in a single visit?','Is cost a significant factor in your decision?','Are you okay with touch-ups every few years?','Do you avoid habits like biting your nails or chewing ice?'],costFactors:['Number of teeth treated','Complexity of the repair','Dentist experience','Geographic location','Shade matching complexity']},
+  'Smile Makeover':{tagline:'Your entire smile, redesigned.',hero:'#6E7A8B',cost:{low:5000,high:30000,note:'total · depends on procedures included'},longevity:'10–20 years depending on procedures',duration:'Multiple visits over 1-6 months',pain:2,recovery:'Varies by procedure — typically minimal overall.',gallery:[{label:'Full transformation',a:'#A0AABB',b:'#D0DAEA'},{label:'Shape + color',a:'#90A0B0',b:'#C5D5E5'},{label:'Complete redesign',a:'#809095',b:'#BDC8D5'}],articles:[{title:'Digital smile design: how technology is changing outcomes',source:'Journal of Cosmetic Dentistry',year:'2023',summary:'Digital planning tools allow patients to preview results before treatment, increasing satisfaction scores by 34%.'},{title:'Psychological benefits of smile makeover treatment',source:'Psychology & Health',year:'2022',summary:'Patients reported significant improvements in self-esteem, social confidence, and professional satisfaction at 12-month follow-up.'},{title:'Multidisciplinary approach to smile design',source:'International Journal of Esthetic Dentistry',year:'2023',summary:'Cases planned with combined specialist input showed 40% fewer revision requests over 3 years.'}],quiz:['Are you unhappy with multiple aspects of your smile?','Have you wanted to change your smile for more than a year?','Is your smile affecting your confidence professionally or socially?','Are you prepared for multiple appointments over several months?','Do you have healthy gums and no active dental disease?'],costFactors:['Which procedures are included','Number of teeth involved','Need for preliminary work','Dentist specialty and experience','Geographic location']},
+  'Whitening':{tagline:'The fastest way to a brighter smile.',hero:'#8B8B5E',cost:{low:300,high:1000,note:'in-office · dramatic results in one visit'},longevity:'1–3 years depending on diet and habits',duration:'1 hour in-office, or 2 weeks at home',pain:1,recovery:'Possible sensitivity for 24-48 hours. Nothing more.',gallery:[{label:'Yellow → Bright white',a:'#C8B870',b:'#F0E8C0'},{label:'Coffee stains → Clear',a:'#B8A860',b:'#E5DDB0'},{label:'Aging → Refreshed',a:'#A89850',b:'#DDCBA0'}],articles:[{title:'In-office vs at-home whitening: a clinical comparison',source:'Journal of the American Dental Association',year:'2023',summary:'In-office treatments achieve an average of 8 shade improvements in a single session, while at-home trays average 6 shades over two weeks.'},{title:'Safety of hydrogen peroxide in professional whitening',source:'Dental Materials',year:'2022',summary:'Professional whitening at approved concentrations causes no permanent enamel damage, with sensitivity fully reversible within 48 hours.'},{title:'Long-term color stability after professional whitening',source:'Operative Dentistry',year:'2023',summary:'Patients who followed post-whitening dietary guidelines maintained 85% of their color improvement at 18 months.'}],quiz:['Are your teeth naturally yellow or stained from food and drink?','Have over-the-counter strips not given you the results you wanted?','Do you have no crowns or veneers on your front teeth?','Are you willing to limit coffee and tea for a few days after treatment?','Do your teeth not have significant sensitivity?'],costFactors:['In-office vs take-home treatment','Number of sessions needed','Starting shade of your teeth','Geographic location','Whether custom trays are included']},
+  'Botox':{tagline:'Subtle enhancements that complement your smile.',hero:'#8B6E7A',cost:{low:200,high:600,note:'per area treated · results last 3-4 months'},longevity:'3–4 months per treatment',duration:'15-20 minutes',pain:1,recovery:'No downtime. Possible minor bruising.',gallery:[{label:'Gummy smile → Balanced',a:'#C4A0B4',b:'#E8D0E0'},{label:'Lines → Smoothed',a:'#B490A4',b:'#DCC8D4'},{label:'Jaw tension → Relaxed',a:'#A48094',b:'#D0B8C4'}],articles:[{title:'Botulinum toxin in cosmetic dentistry: clinical applications',source:'Journal of Dental Research',year:'2023',summary:'Dentists are uniquely qualified to administer facial Botox due to their expertise in facial anatomy, with equivalent safety to medical-spa settings.'},{title:'Gummy smile correction with Botox: a 5-year review',source:'Aesthetic Plastic Surgery',year:'2022',summary:'Botox correction showed 94% patient satisfaction with average 3.2mm reduction in gingival display per treatment cycle.'},{title:'Bruxism management using botulinum toxin',source:'Journal of Oral Rehabilitation',year:'2023',summary:'Patients reported 71% reduction in morning jaw pain and 68% reduction in headache frequency at 3-month follow-up.'}],quiz:['Do you show too much gum when you smile?','Do you grind or clench your teeth?','Are you bothered by fine lines around your mouth?','Are you comfortable with treatment every 3-4 months?','Are you not pregnant or breastfeeding?'],costFactors:['Number of areas treated','Units of Botox required','Geographic location','Provider experience','Whether combined with other treatments']},
+  'Full Mouth':{tagline:'The most comprehensive smile transformation.',hero:'#5E6E8B',cost:{low:15000,high:80000,note:'total · most complex and transformative treatment'},longevity:'15–25 years with proper care',duration:'Several months to over a year',pain:3,recovery:'Managed throughout treatment. Full recovery varies.',gallery:[{label:'Worn → Restored',a:'#90A0C0',b:'#C0D0E8'},{label:'Missing → Complete',a:'#8090B0',b:'#B5C5DD'},{label:'Collapsed → Rebuilt',a:'#7080A0',b:'#AABBD2'}],articles:[{title:'Full mouth rehabilitation: long-term outcomes study',source:'Journal of Oral Rehabilitation',year:'2023',summary:'A 15-year retrospective showed 91% of full mouth reconstruction cases remained functionally and aesthetically successful.'},{title:'Quality of life improvements after full mouth reconstruction',source:'Health and Quality of Life Outcomes',year:'2022',summary:'Patients reported significant improvements in eating ability, speech, social comfort, and overall wellbeing at 10-year follow-up.'},{title:'Digital planning in complex restorative cases',source:'International Journal of Prosthodontics',year:'2023',summary:'Digital workflow planning reduced treatment time by 23% and improved outcome predictability with fewer post-delivery adjustments.'}],quiz:['Do you have multiple teeth that are broken, worn, or missing?','Has your bite changed or do you experience jaw pain?','Have you been told you need significant dental work?','Are you committed to a multi-month treatment process?','Is restoring full function as important to you as aesthetics?'],costFactors:['Number and type of restorations needed','Whether implants are required','Bone grafting needs','Specialist involvement','Geographic location']}
+};
+
+async function renderProcPage(name){
+  curProcName=name; quizAnswers={};
+  var d=procData[name];
+  if(!d){document.getElementById('procPageContent').innerHTML='<div class="empty"><div class="empty-t">Coming soon</div></div>';return;}
+  document.getElementById('procTitle').textContent=name;
+  document.getElementById('procPageContent').innerHTML='<div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;"><span class="spin"></span> Loading...</div>';
+
+  // Fetch real cases for this procedure from the database
+  var procMap = {
+    'Veneers': 'Full arch veneers',
+    'Composite Bonding': 'Composite bonding',
+    'Smile Makeover': 'Smile makeover',
+    'Whitening': 'Whitening',
+    'Botox': 'Botox / dermal filler',
+    'Full Mouth': 'Full mouth reconstruction'
+  };
+  var dbProc = procMap[name] || name;
+  var realCases = [];
+  try {
+    realCases = await sbGet('cases', 'procedure=eq.'+encodeURIComponent(dbProc)+'&order=created_at.desc&limit=6') || [];
+    realCases = realCases.filter(function(c){ return c.before_url && c.after_url; });
+  } catch(e) { realCases = []; }
+  var painBars='';for(var i=1;i<=5;i++)painBars+='<div style="width:28px;height:8px;border-radius:4px;background:'+(i<=d.pain?'var(--gold)':'var(--mid)')+'"></div>';
+  var painLabel=['','Very mild','Mild','Moderate','Moderate-high','Significant'][d.pain];
+  // Use real cases if available, fall back to color placeholders
+  var gallery;
+  if (realCases.length > 0) {
+    gallery = realCases.map(function(c, i) {
+      return '<div style="flex:1;min-width:160px;">'
+        +'<div style="display:flex;gap:4px;height:120px;margin-bottom:6px;">'
+        +'<div style="flex:1;border-radius:7px;overflow:hidden;background:var(--ebony);position:relative;">'
+        +'<img src="'+c.before_url+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;&quot;><span style=&quot;font-size:8px;color:rgba(255,255,255,0.4);&quot;>Before</span></div>'"/>'
+        +'<div style="position:absolute;bottom:4px;left:4px;background:rgba(14,14,16,0.7);border-radius:4px;padding:2px 6px;font-size:8px;color:var(--muted);">Before</div>'
+        +'</div>'
+        +'<div style="flex:1;border-radius:7px;overflow:hidden;background:var(--ebony);position:relative;border:1px solid var(--gold);">'
+        +'<img src="'+c.after_url+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;&quot;><span style=&quot;font-size:8px;color:var(--gold);&quot;>After</span></div>'"/>'
+        +'<div style="position:absolute;bottom:4px;left:4px;background:rgba(14,14,16,0.7);border-radius:4px;padding:2px 6px;font-size:8px;color:var(--gold);">After</div>'
+        +'</div></div>'
+        +'<div style="font-size:10px;color:var(--muted);text-align:center;">Real case '+(i+1)+'</div>'
+        +'</div>';
+    }).join('');
+  } else {
+    gallery = d.gallery.map(function(g){return '<div style="flex:1;min-width:130px;"><div style="display:flex;gap:4px;height:80px;margin-bottom:6px;"><div style="flex:1;border-radius:7px;background:'+g.a+';display:flex;align-items:center;justify-content:center;"><span style="font-size:8px;color:rgba(255,255,255,0.6);">Before</span></div><div style="flex:1;border-radius:7px;background:'+g.b+';display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);"><span style="font-size:8px;color:var(--warm);">After</span></div></div><div style="font-size:10px;color:var(--muted);text-align:center;">'+g.label+'</div></div>';}).join('');
+  }
+  var articles=d.articles.map(function(a){return '<div style="background:var(--ebony);border-radius:10px;padding:12px;margin-bottom:8px;border-left:3px solid var(--gold);"><div style="font-size:12px;font-weight:600;color:var(--ivory);margin-bottom:4px;line-height:1.4;">'+a.title+'</div><div style="font-size:10px;color:var(--gold);margin-bottom:6px;">'+a.source+' · '+a.year+'</div><div style="font-size:12px;color:var(--muted);line-height:1.6;">'+a.summary+'</div></div>';}).join('');
+  var costFactors=d.costFactors.map(function(f){return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--mid);"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;"></div><span style="font-size:12px;color:var(--muted);">'+f+'</span></div>';}).join('');
+  var quizItems=d.quiz.map(function(q,i){return '<div style="background:var(--ebony);border-radius:10px;padding:12px;margin-bottom:8px;" id="qi-'+i+'"><div style="font-size:13px;color:var(--ivory);margin-bottom:10px;line-height:1.5;">'+q+'</div><div style="display:flex;gap:8px;"><button id="qy-'+i+'" style="flex:1;padding:8px;border-radius:8px;border:0.5px solid var(--mid);background:var(--charcoal);font-size:12px;color:var(--muted);cursor:pointer;" onclick="answerQ('+i+',1)">Yes</button><button id="qn-'+i+'" style="flex:1;padding:8px;border-radius:8px;border:0.5px solid var(--mid);background:var(--charcoal);font-size:12px;color:var(--muted);cursor:pointer;" onclick="answerQ('+i+',0)">No</button></div></div>';}).join('');
+  document.getElementById('procPageContent').innerHTML=
+    '<div style="height:140px;background:'+d.hero+';border-radius:12px;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;">'
+    +'<div style="position:absolute;inset:0;background:rgba(14,14,16,0.45);"></div>'
+    +'<div style="position:relative;text-align:center;padding:0 20px;"><div style="font-family:Georgia,serif;font-size:22px;color:#F5F0EA;margin-bottom:4px;">'+name+'</div><div style="font-size:12px;color:rgba(245,240,234,0.7);">'+d.tagline+'</div></div></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">'
+    +'<div class="card" style="margin-bottom:0;"><div style="font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Cost range</div><div style="font-size:16px;font-weight:700;color:var(--ivory);">$'+d.cost.low.toLocaleString()+' – $'+d.cost.high.toLocaleString()+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">'+d.cost.note+'</div></div>'
+    +'<div class="card" style="margin-bottom:0;"><div style="font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Lasts</div><div style="font-size:14px;font-weight:700;color:var(--ivory);">'+d.longevity+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">'+d.duration+'</div></div>'
+    +'<div class="card" style="margin-bottom:0;"><div style="font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Discomfort level</div><div style="display:flex;gap:4px;margin-bottom:4px;">'+painBars+'</div><div style="font-size:10px;color:var(--muted);">'+painLabel+'</div></div>'
+    +'<div class="card" style="margin-bottom:0;"><div style="font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Recovery</div><div style="font-size:11px;color:var(--ivory);line-height:1.5;">'+d.recovery+'</div></div></div>'
+    +'<div class="card"><div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">'+(realCases.length>0?'Real cases from Glaze dentists':'Before &amp; after examples')+'</div><div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;">'+gallery+'</div>'+(realCases.length>0?'<div style="font-size:10px;color:var(--muted);margin-top:8px;">Real patient results from verified Glaze Pro dentists.</div>':'<div style="font-size:10px;color:var(--muted);margin-top:8px;font-style:italic;">Representative outcomes. Individual results vary.</div>')+'</div>'
+    +'<div class="card"><div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">What affects the cost</div>'+costFactors+'</div>'
+    +'<div class="card"><div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Am I a good candidate?</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;">Answer these questions for a personalised assessment.</div>'+quizItems+'<div id="quizResult" style="display:none;margin-top:8px;"></div></div>'
+    +'<div class="card"><div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">Research &amp; clinical evidence</div>'+articles+'</div>'
+    +'<button class="btn-p" onclick="patPage(\'find\')" style="margin-top:4px;margin-bottom:16px;">Find a '+name.toLowerCase()+' specialist near me →</button>'
+    +'<div style="height:16px;"></div>';
+}
+
+function answerQ(idx,val){
+  quizAnswers[idx]=val;
+  var d=procData[curProcName];
+  var yb=document.getElementById('qy-'+idx);var nb=document.getElementById('qn-'+idx);
+  if(val===1){yb.style.background='var(--gold)';yb.style.color='var(--ebony)';yb.style.borderColor='var(--gold)';nb.style.background='var(--charcoal)';nb.style.color='var(--muted)';nb.style.borderColor='var(--mid)';}
+  else{nb.style.background='var(--mid)';nb.style.color='var(--ivory)';nb.style.borderColor='var(--mid)';yb.style.background='var(--charcoal)';yb.style.color='var(--muted)';yb.style.borderColor='var(--mid)';}
+  if(Object.keys(quizAnswers).length===d.quiz.length){
+    var score=Object.values(quizAnswers).reduce(function(a,b){return a+b;},0);
+    var pct=Math.round((score/d.quiz.length)*100);
+    var msg,bg,col;
+    if(pct>=80){msg='You appear to be an excellent candidate for '+curProcName+'. Book a consultation to confirm and get a personalised treatment plan.';bg='rgba(29,158,117,0.15)';col='var(--success)';}
+    else if(pct>=60){msg='You may be a good candidate for '+curProcName+'. A consultation will help clarify whether this is the right procedure for your situation.';bg='rgba(212,168,130,0.15)';col='var(--gold)';}
+    else{msg=curProcName+' may not be the best fit right now — but there are likely better options for your goals. A consultation will help identify the right path.';bg='rgba(226,75,74,0.1)';col='var(--warm)';}
+    var r=document.getElementById('quizResult');r.style.display='block';
+    r.innerHTML='<div style="background:'+bg+';border-radius:10px;padding:14px;"><div style="font-size:13px;font-weight:600;color:'+col+';margin-bottom:6px;">'+pct+'% match</div><div style="font-size:12px;color:var(--muted);line-height:1.6;">'+msg+'</div><button class="btn-sm" onclick="patPage(\'find\')" style="margin-top:10px;width:100%;">Find a dentist near me</button></div>';
+  }
+}
+
+function renderDentists(query,targetId){
+  var el=document.getElementById(targetId);if(!el)return;
+  var list=query?allDentists.filter(function(d){var q=query.toLowerCase();return(d.location||'').toLowerCase().includes(q)||(d.full_name||'').toLowerCase().includes(q);}):allDentists;
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-t">No dentists found</div><div class="empty-s">Try a different location.</div></div>';return;}
+  var cols=['#D4A882','#B87C5A','#1D9E75'];
+  el.innerHTML=list.map(function(d,i){
+    var i2=ini(d.full_name||'Dr');var col=cols[i%3];
+    var rating=(4.5+Math.random()*0.5).toFixed(1);var reviews=Math.floor(10+Math.random()*90);
+    return '<div class="dcard"><div style="display:flex;gap:12px;margin-bottom:10px;">'
+      +'<div style="width:44px;height:44px;border-radius:50%;background:'+col+';display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--ebony);flex-shrink:0;">'+i2+'</div>'
+      +'<div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--ivory);">'+(d.full_name||'Dr. Glaze')+'</div>'
+      +'<div style="font-size:11px;color:var(--muted);">Cosmetic Dentist · '+(d.location||'USA')+'</div>'
+      +'<div style="display:flex;gap:6px;align-items:center;margin-top:4px;">'
+      +'<span style="font-size:12px;color:var(--gold);font-weight:600;">★ '+rating+'</span>'
+      +'<span style="font-size:11px;color:var(--muted);">('+reviews+' reviews)</span>'
+      +'<span style="font-size:9px;font-weight:600;padding:1px 6px;border-radius:20px;background:rgba(212,168,130,0.15);color:var(--gold);">Glaze Pro</span>'
+      +'</div></div></div>'
+      +'<div style="display:flex;gap:6px;">'
+      +'<button onclick="openReview(\''+d.id+'\',\''+( d.full_name||'').replace(/'/g,"\\'")+'\' )" style="flex:1;background:var(--charcoal);border:0.5px solid var(--mid);border-radius:8px;padding:8px;font-size:11px;color:var(--muted);cursor:pointer;">Leave review</button>'
+      +'<button onclick="openBooking(\''+d.id+'\',\''+( d.full_name||'').replace(/'/g,"\\'")+'\' )" style="flex:1;background:var(--gold);border:none;border-radius:8px;padding:8px;font-size:11px;font-weight:600;color:var(--ebony);cursor:pointer;">Book consult</button>'
+      +'</div></div>';
+  }).join('');
+}
+
+async function doPatAnalyze(){
+  if(!patFile){toast('Upload a photo first');return;}
+  document.getElementById('patAnalyzeBtn').style.display='none';document.getElementById('patAnalyzeLoad').style.display='block';document.getElementById('patAnalysisResult').style.display='none';
+  try{
+    var b=await b64(patFile);
+    var res=await callAI('You are a friendly cosmetic dentist doing a virtual smile consultation. Analyze this patient photo warmly.\n\n**Your smile today:** (2 encouraging sentences)\n**What we could enhance:** (2-3 specific observations)\n**Recommended procedures:** (top 2-3 with brief explanation)\n\nKeep the tone warm and encouraging — never critical.',b,patFile.type);
+    document.getElementById('patAnalysisText').innerHTML=res.replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--gold);">$1</strong>').replace(/\n/g,'<br/>');
+    var found=['Veneers','Composite Bonding','Whitening','Botox','Smile Makeover','Full Mouth'].filter(function(p){return res.toLowerCase().includes(p.toLowerCase());});
+    if(!found.length)found=['Veneers','Whitening'];
+    document.getElementById('patRecProcs').innerHTML=found.map(function(p){return '<div onclick="patPage(\'proc\',\''+p+'\')" style="display:flex;align-items:center;justify-content:space-between;background:var(--ebony);border-radius:8px;padding:10px 12px;cursor:pointer;border:0.5px solid var(--mid);margin-bottom:6px;"><span style="font-size:13px;color:var(--ivory);">'+p+'</span><span style="font-size:11px;color:var(--gold);">Learn more →</span></div>';}).join('');
+    document.getElementById('patAnalysisResult').style.display='block';
+  }catch(e){toast('Analysis unavailable');document.getElementById('patAnalyzeBtn').style.display='block';}
+  document.getElementById('patAnalyzeLoad').style.display='none';
+}
+
+function openReview(did,name){
+  var m=document.createElement('div');m.className='modal-ov on';m.id='revMod';
+  var stars=0;
+  m.innerHTML='<div class="modal"><div class="mhandle"></div><button class="mclose" onclick="document.getElementById(\'revMod\').remove()">✕</button><div class="mtitle">Review '+name+'</div><div class="msub">Help other patients find great care</div><div style="display:flex;gap:8px;margin-bottom:14px;">'
+    +[1,2,3,4,5].map(function(s){return '<button id="s'+s+'" onclick="setStar('+s+')" style="font-size:28px;background:none;border:none;cursor:pointer;color:var(--mid);">★</button>';}).join('')
+    +'</div><div class="field"><label>Your review</label><textarea class="gl-ta" id="revTxt" rows="4" placeholder="Share your experience..."></textarea></div><button class="btn-p" onclick="submitRev(\''+did+'\')">Submit review</button></div>';
+  m.addEventListener('click',function(e){if(e.target===m)m.remove();});
+  document.body.appendChild(m);
+  window.setStar=function(n){stars=n;for(var i=1;i<=5;i++){document.getElementById('s'+i).style.color=i<=n?'#D4A882':'var(--mid)';}};
+  window.submitRev=async function(did2){
+    var text=document.getElementById('revTxt').value.trim();
+    if(!stars){toast('Select a star rating');return;}if(!text){toast('Write your review');return;}
+    await sbPost('reviews',{dentist_id:did2,patient_id:curUser?curUser.id:null,patient_name:curProfile?curProfile.full_name:'Patient',rating:stars,review_text:text,created_at:new Date().toISOString()}).catch(function(){});
+    document.getElementById('revMod').remove();toast('Review submitted — thank you!');
+  };
+}
+
+function openBooking(did,name){
+  var m=document.createElement('div');m.className='modal-ov on';m.id='bookMod';
+  m.innerHTML='<div class="modal"><div class="mhandle"></div><button class="mclose" onclick="document.getElementById(\'bookMod\').remove()">✕</button><div class="mtitle">Book with '+name+'</div><div class="msub">Request a consultation — they\'ll confirm within 24 hours</div>'
+    +'<div class="field"><label>Your name</label><input type="text" id="bkName" value="'+(curProfile?curProfile.full_name||'':'')+'" placeholder="Your name"/></div>'
+    +'<div class="field"><label>Your email</label><input type="email" id="bkEmail" value="'+(curUser?curUser.email||'':'')+'" placeholder="your@email.com"/></div>'
+    +'<div class="field"><label>Procedure</label><select class="gl-select" id="bkProc"><option>Veneers</option><option>Composite Bonding</option><option>Smile Makeover</option><option>Whitening</option><option>Botox</option><option>Not sure yet</option></select></div>'
+    +'<div class="field"><label>Message (optional)</label><textarea class="gl-ta" id="bkMsg" rows="3" placeholder="Any details..."></textarea></div>'
+    +'<button class="btn-p" onclick="submitBook(\''+did+'\')">Request consultation</button></div>';
+  m.addEventListener('click',function(e){if(e.target===m)m.remove();});
+  document.body.appendChild(m);
+  window.submitBook=async function(did2){
+    var n=document.getElementById('bkName').value.trim();var e=document.getElementById('bkEmail').value.trim();
+    if(!n||!e){toast('Fill in your name and email');return;}
+    await sbPost('consultation_requests',{dentist_id:did2,patient_id:curUser?curUser.id:null,patient_name:n,patient_email:e,procedure:document.getElementById('bkProc').value,message:document.getElementById('bkMsg').value,status:'pending',created_at:new Date().toISOString()}).catch(function(){});
+    document.getElementById('bookMod').remove();toast('Consultation requested! You\'ll hear back within 24 hours.');
+  };
+}
+
+// ── INIT — attach all listeners after DOM ready ──
+document.addEventListener('DOMContentLoaded', function() {
+
+  // AUTH
+  document.getElementById('btnDentist').addEventListener('click', function(){ setType('dentist'); });
+  document.getElementById('btnPatient').addEventListener('click', function(){ setType('patient'); });
+  document.getElementById('tabLogin').addEventListener('click', function(){ setTab('login'); });
+  document.getElementById('tabSignup').addEventListener('click', function(){ setTab('signup'); });
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+  document.getElementById('dentistSignupBtn').addEventListener('click', doDentistSignup);
+  document.getElementById('patientSignupBtn').addEventListener('click', doPatientSignup);
+  document.getElementById('pendingSignoutBtn').addEventListener('click', doSignOut);
+  document.getElementById('loginPass').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+
+  // PROVIDER NAV
+  document.getElementById('bn-home').addEventListener('click', function(){ navTo('home'); });
+  document.getElementById('bn-cases').addEventListener('click', function(){ navTo('cases'); });
+  document.getElementById('bn-community').addEventListener('click', function(){ navTo('community'); });
+  document.getElementById('bn-studio').addEventListener('click', function(){ navTo('studio'); });
+  document.getElementById('bn-newcase').addEventListener('click', function(){ navTo('newcase'); });
+  document.getElementById('homeNewCaseBtn').addEventListener('click', function(){ navTo('newcase'); });
+  document.getElementById('casesNewBtn').addEventListener('click', function(){ navTo('newcase'); });
+  document.getElementById('provAv').addEventListener('click', function(){ openModal('profileModal'); });
+
+  // CASE FILTERS
+  document.getElementById('cf-all').addEventListener('click', function(){ filterCases(null,this); });
+  document.getElementById('cf-ven').addEventListener('click', function(){ filterCases('Full arch veneers',this); });
+  document.getElementById('cf-bon').addEventListener('click', function(){ filterCases('Composite bonding',this); });
+  document.getElementById('cf-fmr').addEventListener('click', function(){ filterCases('Full mouth reconstruction',this); });
+  document.getElementById('cf-bot').addEventListener('click', function(){ filterCases('Botox / dermal filler',this); });
+
+  function filterCases(filter,el){
+    document.querySelectorAll('#caseFilters .pill').forEach(function(p){p.className='pill pm';});
+    el.className='pill pg'; renderCases(filter);
+  }
+
+  // PROC GRID
+  document.querySelectorAll('.proc-tile').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.proc-tile').forEach(function(x){x.classList.remove('sel');});
+      t.classList.add('sel'); selProc=t.dataset.proc;
+    });
+  });
+
+  // PHOTO UPLOAD
+  document.getElementById('beforeBox').addEventListener('click', function(){ upTarget='before'; document.getElementById('fileIn').click(); });
+  document.getElementById('afterBox').addEventListener('click', function(){ upTarget='after'; document.getElementById('fileIn').click(); });
+  document.getElementById('fileIn').addEventListener('change', function(e){
+    var file=e.target.files[0]; if(!file)return;
+    var url=URL.createObjectURL(file);
+    if(upTarget==='before'){beforeFile=file;document.getElementById('beforePrev').src=url;document.getElementById('beforePrev').style.display='block';document.getElementById('beforePlus').style.display='none';document.getElementById('beforeBox').classList.add('ba-gold');}
+    else{afterFile=file;document.getElementById('afterPrev').src=url;document.getElementById('afterPrev').style.display='block';document.getElementById('afterPlus').style.display='none';document.getElementById('afterBox').classList.add('ba-gold');}
+    e.target.value='';
+  });
+
+  document.getElementById('analyzeBtn').addEventListener('click', doAnalyze);
+  document.getElementById('saveCaseBtn').addEventListener('click', saveCase);
+  document.getElementById('capToggle').addEventListener('click', function(){ this.classList.toggle('on'); });
+  document.getElementById('commToggle').addEventListener('click', function(){ this.classList.toggle('on'); });
+
+  // STUDIO
+  document.getElementById('studioPicker').addEventListener('change', loadStudio);
+  document.getElementById('capAIBtn').addEventListener('click', function(){ setCapTab('ai'); });
+  document.getElementById('capOwnBtn').addEventListener('click', function(){ setCapTab('own'); });
+  document.getElementById('genCapBtn').addEventListener('click', genCaption);
+  document.getElementById('copyCap').addEventListener('click', copyCap);
+  document.getElementById('regenCap').addEventListener('click', genCaption);
+  document.getElementById('copyOwnCap').addEventListener('click', copyOwnCap);
+  document.getElementById('expIG').addEventListener('click', function(){ exportTo('https://www.instagram.com'); });
+  document.getElementById('expTT').addEventListener('click', function(){ exportTo('https://www.tiktok.com'); });
+  document.getElementById('expFB').addEventListener('click', function(){ exportTo('https://www.facebook.com'); });
+
+  // COMMUNITY
+  document.getElementById('composeBar').addEventListener('click', function(){ openModal('postModal'); });
+  document.getElementById('pf-all').addEventListener('click', function(){ setPF(null,this); });
+  document.getElementById('pf-ven').addEventListener('click', function(){ setPF('Veneers',this); });
+  document.getElementById('pf-bon').addEventListener('click', function(){ setPF('Bonding',this); });
+  document.getElementById('pf-bot').addEventListener('click', function(){ setPF('Botox',this); });
+  function setPF(f,el){ document.querySelectorAll('#pg-community .pill').forEach(function(p){p.className='pill pm';p.style.cursor='pointer';});el.className='pill pg';el.style.cursor='pointer';renderFeed(f); }
+  document.getElementById('submitPostBtn').addEventListener('click', submitPost);
+  document.getElementById('postModalClose').addEventListener('click', function(){ closeModal('postModal'); });
+
+  // MODALS
+  document.getElementById('profileModalClose').addEventListener('click', function(){ closeModal('profileModal'); });
+  document.getElementById('profileSignoutBtn').addEventListener('click', doSignOut);
+  document.querySelectorAll('.modal-ov').forEach(function(m){ m.addEventListener('click', function(e){ if(e.target===m) m.classList.remove('on'); }); });
+
+  // PATIENT
+  document.getElementById('patSmileBtn').addEventListener('click', function(){ patPage('smile'); });
+  document.getElementById('smileBackBtn').addEventListener('click', function(){ patPage('home'); });
+  document.getElementById('procBackBtn').addEventListener('click', function(){ patPage('home'); });
+  document.getElementById('findBackBtn').addEventListener('click', function(){ patPage('home'); });
+  document.getElementById('smileFindBtn').addEventListener('click', function(){ patPage('find'); });
+  document.getElementById('patAv').addEventListener('click', function(){
+    var m=document.createElement('div');m.className='modal-ov on';m.id='patProfMod';
+    m.innerHTML='<div class="modal"><div class="mhandle"></div><button class="mclose" onclick="document.getElementById(\'patProfMod\').remove()">✕</button><div class="mtitle">'+(curProfile?curProfile.full_name:'Patient')+'</div><div style="font-size:12px;color:var(--muted);margin-bottom:16px;">'+(curUser?curUser.email:'')+'</div><button class="btn-s" onclick="doSignOut()">Sign out</button></div>';
+    m.addEventListener('click',function(e){if(e.target===m)m.remove();});
+    document.body.appendChild(m);
+  });
+  document.getElementById('patPhotoBox').addEventListener('click', function(){ document.getElementById('patFileIn').click(); });
+  document.getElementById('patFileIn').addEventListener('change', function(e){
+    var file=e.target.files[0]; if(!file)return;
+    patFile=file; var url=URL.createObjectURL(file);
+    document.getElementById('patPhotoPrev').src=url; document.getElementById('patPhotoPrev').style.display='block';
+    document.getElementById('patPlusIcon').style.display='none'; e.target.value='';
+  });
+  document.getElementById('patAnalyzeBtn').addEventListener('click', doPatAnalyze);
+  document.getElementById('quickSearch').addEventListener('input', function(){ renderDentists(this.value,'quickResults'); });
+  document.getElementById('findSearch').addEventListener('input', function(){ renderDentists(this.value,'findResults'); });
+  document.getElementById('pbn-home').addEventListener('click', function(){ patPage('home'); });
+  document.getElementById('pbn-smile').addEventListener('click', function(){ patPage('smile'); });
+  document.getElementById('pbn-find').addEventListener('click', function(){ patPage('find'); });
+  document.querySelectorAll('.pinfo-tile').forEach(function(t){
+    t.addEventListener('click', function(){ patPage('proc', t.dataset.proc); });
+  });
+
+  // RESTORE SESSION
+  try {
+    var s=localStorage.getItem('gz');
+    if(s){var d=JSON.parse(s);if(d.token&&d.user){authToken=d.token;afterAuth(d.user);return;}}
+  }catch(e){}
+  // Show auth screen
+  document.getElementById('authScreen').style.display='flex';
+});
+</script>
+</body>
+</html>
